@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR" data-palette="color">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Pokémon</title>
+  <meta name="description" content="Agenda Pokémon em pixel art: registre os Pokémon que você capturou." />
+  <meta name="theme-color" content="#5b3f8c" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect x='3' y='0' width='6' height='1'/%3E%3Crect x='1' y='1' width='10' height='10' rx='0'/%3E%3Crect x='2' y='2' width='8' height='3' fill='%23e83838'/%3E%3Crect x='2' y='7' width='8' height='3' fill='%23fff'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- Filtros SVG que reduzem os sprites às 4 tonalidades das telas monocromáticas -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="f-dmg" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0 0 0 1 0" />
+      <feComponentTransfer>
+        <feFuncR type="discrete" tableValues="0.059 0.188 0.545 0.608" />
+        <feFuncG type="discrete" tableValues="0.220 0.384 0.675 0.737" />
+        <feFuncB type="discrete" tableValues="0.059 0.188 0.059 0.059" />
+      </feComponentTransfer>
+    </filter>
+    <filter id="f-gray" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0 0 0 1 0" />
+      <feComponentTransfer>
+        <feFuncR type="discrete" tableValues="0.125 0.400 0.659 0.878" />
+        <feFuncG type="discrete" tableValues="0.125 0.400 0.659 0.878" />
+        <feFuncB type="discrete" tableValues="0.125 0.400 0.659 0.878" />
+      </feComponentTransfer>
+    </filter>
+  </svg>
+
+  <div class="console">
+    <header class="top">
+      <div class="brand">
+        <span class="led" title="Ligado"></span>
+        <h1><span class="ball-icon" aria-hidden="true"></span>AGENDA <em>POKéMON</em></h1>
+      </div>
+      <div class="controls">
+        <div class="seg" role="radiogroup" aria-label="Paleta de cores">
+          <button data-pal="color" role="radio">COR</button>
+          <button data-pal="dmg" role="radio">VERDE</button>
+          <button data-pal="gray" role="radio">CINZA</button>
+        </div>
+        <button id="sound" class="icon-btn" title="Som ligado/desligado" aria-label="Som">♪</button>
+      </div>
+    </header>
+
+    <div class="bezel">
+      <div class="bezel-label"><span class="dots"><i></i><i></i><i></i></span>AGENDA PORTÁTIL · TELA LCD</div>
+      <main class="screen" id="screen">
+        <section class="status px">
+          <div class="status-row">
+            <span>CAPTURADOS</span>
+            <strong id="count">000/809</strong>
+          </div>
+          <div class="bar"><div class="bar-fill" id="bar"></div></div>
+          <div class="status-row small">
+            <span id="count-total">0 registros na agenda</span>
+            <span id="count-shiny"></span>
+          </div>
+        </section>
+
+        <nav class="tabs" role="tablist">
+          <button role="tab" data-tab="dex" class="active">▶ POKéDEX</button>
+          <button role="tab" data-tab="agenda">▶ MINHA AGENDA</button>
+        </nav>
+
+        <!-- POKÉDEX -->
+        <section id="tab-dex" class="tab-panel">
+          <div class="filters px">
+            <label class="field grow">
+              <span>BUSCAR</span>
+              <input id="q" type="search" placeholder="Nome ou nº… (tecla /)" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>TIPO</span>
+              <select id="f-type"><option value="">Todos</option></select>
+            </label>
+            <label class="field">
+              <span>GERAÇÃO</span>
+              <select id="f-gen"><option value="">Todas</option></select>
+            </label>
+            <label class="field">
+              <span>STATUS</span>
+              <select id="f-status">
+                <option value="">Todos</option>
+                <option value="caught">Capturados</option>
+                <option value="missing">Faltando</option>
+              </select>
+            </label>
+          </div>
+          <p class="result-info" id="dex-info"></p>
+          <div class="grid" id="grid" aria-live="polite"></div>
+        </section>
+
+        <!-- AGENDA -->
+        <section id="tab-agenda" class="tab-panel" hidden>
+          <div class="filters px">
+            <label class="field grow">
+              <span>BUSCAR</span>
+              <input id="aq" type="search" placeholder="Apelido, espécie ou local…" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>ORDENAR</span>
+              <select id="a-sort">
+                <option value="date-desc">Mais recentes</option>
+                <option value="date-asc">Mais antigos</option>
+                <option value="dex">Nº Pokédex</option>
+                <option value="level">Nível</option>
+                <option value="name">Apelido</option>
+              </select>
+            </label>
+            <div class="field actions">
+              <span>BACKUP</span>
+              <div class="btn-row">
+                <button class="btn small" id="export">EXPORTAR</button>
+                <label class="btn small file">IMPORTAR<input type="file" id="import" accept="application/json,.json" hidden /></label>
+              </div>
+            </div>
+          </div>
+          <div id="agenda-list" class="agenda-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="bottom">
+      <div class="dpad" aria-hidden="true"><i></i><i></i></div>
+      <p>Dados e sprites: <a href="https://github.com/fanzeyi/pokemon.json" target="_blank" rel="noopener">fanzeyi/pokemon.json</a>.
+        Pokémon © The Pokémon Company / Nintendo. Projeto de fã, sem fins lucrativos.
+        Seus registros ficam salvos só neste navegador.</p>
+      <div class="ab" aria-hidden="true"><i>B</i><i>A</i></div>
+    </footer>
+  </div>
+
+  <!-- Janela de detalhes / cadastro -->
+  <dialog id="modal" class="modal">
+    <div class="modal-body px" id="modal-body"></div>
+  </dialog>
+
+  <!-- Caixa de texto estilo RPG -->
+  <div id="toast" class="toast px" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
